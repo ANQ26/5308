@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能家居碳足迹优化系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">
+          <span class="logo-icon">🌿</span>
+          <span class="logo-text">智能家居碳足迹优化系统</span>
+        </h1>
+      </div>
+      <div class="header-right">
+        <div class="carbon-indicator" id="carbonIndicator">
+          <span class="indicator-label">当前碳强度</span>
+          <span class="indicator-value" id="carbonValue">--</span>
+          <span class="indicator-unit">g CO₂/kWh</span>
+        </div>
+        <div class="connection-status" id="connectionStatus">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">连接中...</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="sidebar" id="sidebar">
+      <ul class="nav-menu">
+        <li class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">总览</span>
+        </li>
+        <li class="nav-item" data-page="devices">
+          <span class="nav-icon">💡</span>
+          <span class="nav-text">设备</span>
+        </li>
+        <li class="nav-item" data-page="scenes">
+          <span class="nav-icon">🎬</span>
+          <span class="nav-text">场景</span>
+        </li>
+        <li class="nav-item" data-page="carbon">
+          <span class="nav-icon">🌱</span>
+          <span class="nav-text">碳足迹</span>
+        </li>
+        <li class="nav-item" data-page="assistant">
+          <span class="nav-icon">💬</span>
+          <span class="nav-text">智能助手</span>
+        </li>
+        <li class="nav-item" data-page="reports">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">报告</span>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>系统总览</h2>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="refreshBtn">
+              <span>🔄</span> 刷新数据
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-green">⚡</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalPower">--</div>
+              <div class="stat-label">总功率 (W)</div>
+            </div>
+            <div class="stat-trend stat-trend-up">
+              <span>↑</span> 5.2%
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">🔌</div>
+            <div class="stat-content">
+              <div class="stat-value" id="activeDevices">--</div>
+              <div class="stat-label">活跃设备</div>
+            </div>
+            <div class="stat-trend stat-trend-stable">
+              <span>→</span> 稳定
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-yellow">💚</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalEnergy">--</div>
+              <div class="stat-label">今日能耗 (kWh)</div>
+            </div>
+            <div class="stat-trend stat-trend-down">
+              <span>↓</span> 12.3%
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-purple">🌍</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalCO2">--</div>
+              <div class="stat-label">今日碳排放 (kg CO₂)</div>
+            </div>
+            <div class="stat-trend stat-trend-down">
+              <span>↓</span> 8.5%
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>实时功率监控</h3>
+            <canvas id="powerChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>碳强度趋势</h3>
+            <canvas id="carbonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="device-preview">
+            <h3>设备状态</h3>
+            <div class="device-list" id="devicePreviewList">
+            </div>
+          </div>
+          <div class="recommendations">
+            <h3>优化建议</h3>
+            <div class="recommendation-list" id="recommendationList">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-devices">
+        <div class="page-header">
+          <h2>设备管理</h2>
+          <div class="page-actions">
+            <select class="filter-select" id="roomFilter">
+              <option value="">所有房间</option>
+            </select>
+            <select class="filter-select" id="typeFilter">
+              <option value="">所有类型</option>
+            </select>
+          </div>
+        </div>
+        <div class="devices-grid" id="devicesGrid">
+        </div>
+      </div>
+
+      <div class="page" id="page-scenes">
+        <div class="page-header">
+          <h2>场景编排</h2>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="createSceneBtn">
+              <span>+</span> 创建场景
+            </button>
+          </div>
+        </div>
+        <div class="scenes-grid" id="scenesGrid">
+        </div>
+        <div class="scheduled-scenes">
+          <h3>定时场景</h3>
+          <div class="scheduled-list" id="scheduledList">
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-carbon">
+        <div class="page-header">
+          <h2>碳足迹追踪</h2>
+          <div class="page-actions">
+            <select class="filter-select" id="carbonPeriodFilter">
+              <option value="day">今日</option>
+              <option value="week">本周</option>
+              <option value="month">本月</option>
+            </select>
+            <button class="btn btn-secondary" id="exportCarbonReport">
+              <span>📥</span> 导出报告
+            </button>
+          </div>
+        </div>
+
+        <div class="carbon-summary">
+          <div class="carbon-metric">
+            <div class="metric-icon">📊</div>
+            <div class="metric-content">
+              <div class="metric-value" id="carbonPeriodTotal">--</div>
+              <div class="metric-label">周期总碳排放</div>
+              <div class="metric-unit">kg CO₂</div>
+            </div>
+          </div>
+          <div class="carbon-metric">
+            <div class="metric-icon">📉</div>
+            <div class="metric-content">
+              <div class="metric-value" id="carbonCompared">--</div>
+              <div class="metric-label">与上期对比</div>
+              <div class="metric-unit" id="carbonComparedUnit">%</div>
+            </div>
+          </div>
+          <div class="carbon-metric">
+            <div class="metric-icon">🏆</div>
+            <div class="metric-content">
+              <div class="metric-value" id="carbonSaved">--</div>
+              <div class="metric-label">预计节省碳排放</div>
+              <div class="metric-unit">kg CO₂</div>
+            </div>
+          </div>
+          <div class="carbon-metric">
+            <div class="metric-icon">🌳</div>
+            <div class="metric-content">
+              <div class="metric-value" id="treesEquivalent">--</div>
+              <div class="metric-label">相当于种植</div>
+              <div class="metric-unit">棵树</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="carbon-charts">
+          <div class="chart-card">
+            <h3>碳排放趋势</h3>
+            <canvas id="carbonTrendChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>设备碳排放分布</h3>
+            <canvas id="carbonDistributionChart"></canvas>
+          </div>
+        </div>
+
+        <div class="carbon-breakdown">
+          <h3>设备碳排放明细</h3>
+          <div class="breakdown-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>设备名称</th>
+                  <th>房间</th>
+                  <th>运行时长</th>
+                  <th>能耗 (kWh)</th>
+                  <th>碳排放 (kg CO₂)</th>
+                  <th>占比</th>
+                </tr>
+              </thead>
+              <tbody id="carbonBreakdownBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-assistant">
+        <div class="page-header">
+          <h2>智能助手</h2>
+          <div class="page-actions">
+            <button class="btn btn-secondary" id="clearChatBtn">
+              <span>🗑️</span> 清空对话
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="message assistant-message">
+              <div class="message-avatar">🤖</div>
+              <div class="message-content">
+                <div class="message-text">您好！我是您的智能家居碳足迹优化助手。我可以帮您：</div>
+                <div class="message-quick-actions">
+                  <button class="quick-action" data-action="打开客厅灯">💡 打开客厅灯</button>
+                  <button class="quick-action" data-action="查看当前能耗">📊 查看能耗</button>
+                  <button class="quick-action" data-action="有什么节能建议">💡 节能建议</button>
+                  <button class="quick-action" data-action="激活回家模式">🏠 回家模式</button>
+                </div>
+              </div>
+              <div class="message-time">现在</div>
+            </div>
+          </div>
+          
+          <div class="chat-input-area">
+            <div class="voice-btn" id="voiceBtn" title="语音输入">
+              🎤
+            </div>
+            <input type="text" class="chat-input" id="chatInput" placeholder="输入您的指令，例如：打开客厅灯、设置空调到26度...">
+            <button class="send-btn" id="sendBtn">发送</button>
+          </div>
+        </div>
+
+        <div class="assistant-sidebar">
+          <div class="suggestion-card">
+            <h3>常用指令</h3>
+            <ul class="quick-commands">
+              <li class="quick-command" data-command="打开所有灯">💡 打开所有灯</li>
+              <li class="quick-command" data-command="关闭所有空调">❄️ 关闭所有空调</li>
+              <li class="quick-command=" data-command="启用节能模式">🌱 启用节能模式</li>
+              <li class="quick-command" data-command="查看今日碳足迹">📊 查看今日碳足迹</li>
+            </ul>
+          </div>
+          <div class="suggestion-card">
+            <h3>场景快捷</h3>
+            <ul class="scene-shortcuts">
+              <li class="scene-shortcut" data-scene="home">🏠 回家模式</li>
+              <li class="scene-shortcut" data-scene="away">🚪 离家模式</li>
+              <li class="scene-shortcut" data-scene="sleep">😴 睡眠模式</li>
+              <li class="scene-shortcut" data-scene="movie">🎬 影院模式</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-reports">
+        <div class="page-header">
+          <h2>报告中心</h2>
+          <div class="page-actions">
+            <select class="filter-select" id="reportTypeFilter">
+              <option value="carbon">碳足迹报告</option>
+              <option value="energy">能耗报告</option>
+              <option value="savings">节能成效报告</option>
+            </select>
+            <button class="btn btn-primary" id="generateReportBtn">
+              <span>📄</span> 生成报告
+            </button>
+          </div>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <div class="report-icon">🌱</div>
+            <h3>月度碳足迹报告</h3>
+            <p>查看本月碳排放详细数据和趋势分析</p>
+            <button class="btn btn-secondary">查看详情</button>
+          </div>
+          <div class="report-card">
+            <div class="report-icon">⚡</div>
+            <h3>设备能耗分析</h3>
+            <p>各设备能耗对比和优化建议</p>
+            <button class="btn btn-secondary">查看详情</button>
+          </div>
+          <div class="report-card">
+            <div class="report-icon">💰</div>
+            <h3>节能成效报告</h3>
+            <p>优化策略带来的节能减排效果</p>
+            <button class="btn btn-secondary">查看详情</button>
+          </div>
+          <div class="report-card">
+            <div class="report-icon">📊</div>
+            <h3>用户行为分析</h3>
+            <p>基于使用习惯的个性化节能建议</p>
+            <button class="btn btn-secondary">查看详情</button>
+          </div>
+        </div>
+
+        <div class="report-preview" id="reportPreview">
+          <div class="report-preview-empty">
+            <div class="empty-icon">📄</div>
+            <p>选择报告类型并点击"生成报告"查看详情</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="deviceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">设备控制</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/websocket.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/nlp.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
