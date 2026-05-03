@@ -1,0 +1,45 @@
+{
+  "name": "smart-home-carbon-optimizer",
+  "version": "1.0.0",
+  "description": "基于端云协同的智能家居碳足迹优化与自动化系统",
+  "main": "index.js",
+  "scripts": {
+    "start:edge": "node edge-gateway/index.js",
+    "start:cloud": "node cloud-service/index.js",
+    "start:ai": "node edge-ai/index.js",
+    "start:simulator": "node device-simulator/index.js",
+    "start:nlp": "node nlp/index.js",
+    "start:frontend": "node frontend-server.js",
+    "start:all": "concurrently \"npm run start:simulator\" \"npm run start:nlp\" \"npm run start:ai\" \"npm run start:frontend\"",
+    "dev:simulator": "nodemon device-simulator/index.js",
+    "dev:nlp": "nodemon nlp/index.js",
+    "dev:ai": "nodemon edge-ai/index.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "smart-home",
+    "carbon-footprint",
+    "edge-computing",
+    "cloud-coordination",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mqtt": "^5.3.5",
+    "axios": "^1.6.5",
+    "ws": "^8.16.0",
+    "dotenv": "^16.4.1",
+    "uuid": "^9.0.1",
+    "node-cron": "^3.0.3",
+    "influx": "^5.9.3",
+    "sqlite3": "^5.1.7",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.3"
+  }
+}
